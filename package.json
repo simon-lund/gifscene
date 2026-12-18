@@ -1,0 +1,26 @@
+{
+  "name": "gifscene",
+  "version": "0.1.0",
+  "description": "Write a scene, get a GIF: a CLI that gives an AI agent a fixed way to make an animated GIF (target, scene, stills, GIF, check).",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:simon-lund/gifscene",
+  "homepage": "https://github.com/simon-lund/gifscene",
+  "bin": {
+    "gifscene": "bin/gifscene.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "runtime",
+    "templates",
+    "AGENTS.md",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}
