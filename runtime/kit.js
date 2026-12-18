@@ -26,6 +26,15 @@ export const ease = {
     return n * (t -= 2.625 / d) * t + 0.984375;
   },
 };
+/** Smooth start and smooth stop for p in 0..1. */
+export const smooth = (p) => { p = clamp(p); return p * p * (3 - 2 * p); };
+/**
+ * Arrives with weight: past the mark, back, still. p runs 0..1.
+ * `swings` is how often it swings on the way, `damp` how fast the swing dies.
+ */
+export const spring = (p, swings = 0.62, damp = 4.2) => (p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.exp(-damp * p) * Math.cos(2 * Math.PI * swings * p));
+/** The answer to a hit, dt seconds after it: a swing between -1 and 1 that dies away. */
+export const wobble = (dt, freq = 3, decay = 5) => (dt <= 0 ? 0 : Math.exp(-decay * dt) * Math.sin(2 * Math.PI * freq * dt));
 /** Seeded random 0..1 (mulberry32): the same seed draws the same scene every time. */
 export function rng(seed) {
   let s = seed | 0;
@@ -47,6 +56,11 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export function mix(a, b, t) {
   const A = hex(a), B = hex(b);
   return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], clamp(t)))).join(',')})`;
+}
+/** Mix two #rrggbb colours; returns #rrggbb, so a mix can go into another mix or into rgba(). */
+export function mixHex(a, b, t) {
+  const A = hex(a), B = hex(b);
+  return '#' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(t))).toString(16).padStart(2, '0')).join('');
 }
 /** #rrggbb plus alpha -> rgba() string. */
 export const rgba = (h, a) => `rgba(${hex(h).join(',')},${a})`;
@@ -117,7 +131,35 @@ async function main() {
     return { canvas: c, ctx: g };
   };
 
-  const kit = { W, H, scale, ctx, assets, layer, clamp, lerp, prog, ease, rng, gauss, mix, rgba };
+  // Writes text on from left to right behind a soft edge: p (0..1) is how much
+  // of it is written. Returns where the pen is, so a scene can draw a pen or a
+  // spark there. `style(ctx)` may set shadow, stroke or anything else first.
+  let ink;
+  const writeOn = (text, x, y, p, { font, fill = '#000', align = 'center', soft = 40, style, on = ctx } = {}) => {
+    ink ??= layer();
+    const c = ink.ctx;
+    c.clear();
+    c.save();
+    c.font = font; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillStyle = fill;
+    style?.(c);
+    c.fillText(text, x, y);
+    const w = c.measureText(text).width;
+    c.restore();
+    const left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+    const edge = lerp(left - 8, left + w + 8 + soft, clamp(p));
+    if (p < 1) {
+      c.save();
+      c.globalCompositeOperation = 'destination-in';
+      const fade = c.createLinearGradient(edge - soft, 0, edge, 0);
+      fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = fade; c.fillRect(0, 0, W, H);
+      c.restore();
+    }
+    if (p > 0) on.drawImage(ink.canvas, 0, 0, W, H);
+    return { x: clamp(edge - soft * 0.6, left, left + w), y, left, width: w };
+  };
+
+  const kit = { W, H, scale, ctx, assets, layer, clamp, lerp, prog, ease, smooth, spring, wobble, rng, gauss, mix, mixHex, rgba, writeOn };
   const state = (await scene.setup?.(kit)) ?? {};
 
   const render = (t) => {

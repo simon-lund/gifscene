@@ -45,9 +45,14 @@ each part. That list becomes the quality bar.
 | `assets`                    | Your pictures, loaded                                                    |
 | `prog(t, a, b)`             | How far `t` is through the window from `a` to `b`, as 0 to 1             |
 | `ease`                      | `in`, `out`, `inOut`, `outBack`, `outBounce`, `linear`                   |
+| `smooth(p)`                 | Smooth start and smooth stop, for anything that changes without weight   |
+| `spring(p)`                 | Arrives with weight: past the mark, back, still                          |
+| `wobble(dt, freq, decay)`   | The answer to a hit, `dt` seconds after it: a swing that dies away       |
+| `writeOn(text, x, y, p, o)` | Writes text on from left to right; `p` is how much. `o`: `{ font, fill, align, soft, style }`. Returns the pen's `{ x, y }` |
 | `lerp`, `clamp`             | The usual two                                                            |
 | `rng(seed)`, `gauss(r)`     | Seeded random numbers: the same seed gives the same picture every time   |
 | `mix(a, b, t)`, `rgba(h, a)` | Blend two `#rrggbb` colours; a colour with alpha                         |
+| `mixHex(a, b, t)`           | The blend as `#rrggbb`, for a blend that goes into another blend         |
 
 Four rules hold the scene together:
 
@@ -174,16 +179,10 @@ this:
 - **Check it frame by frame.** Draw every frame of a fast move with `--at` and look at the
   spacing: close together where it is slow, far apart where it is fast.
 
-Two small functions carry most of it:
+Two functions of the kit carry most of it: `k.spring(k.prog(t, a, b))` for an arrival, and
+`k.wobble(t - hit, 3, 5)` for what a hit does to the thing it hits.
 
-```js
-// past the mark, back, still: for anything that arrives with weight (p runs 0 to 1)
-const spring = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.exp(-4.2 * p) * Math.cos(2 * Math.PI * 0.62 * p));
-// the answer to a hit, dt seconds after it: a swing that dies away
-const wobble = (dt, freq, decay) => (dt <= 0 ? 0 : Math.exp(-decay * dt) * Math.sin(2 * Math.PI * freq * dt));
-```
-
-- To write text on, draw it on its own `layer()` and wipe it in behind a soft edge.
+- To write text on, use `k.writeOn`. It returns where the pen is, for a nib or a spark.
   To let words arrive one by one, measure them and give each its own
   time in the timeline.
 
