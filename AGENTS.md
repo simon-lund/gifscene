@@ -48,7 +48,7 @@ each part. That list becomes the quality bar.
 | `smooth(p)`                 | Smooth start and smooth stop, for anything that changes without weight   |
 | `spring(p)`                 | Arrives with weight: past the mark, back, still                          |
 | `wobble(dt, freq, decay)`   | The answer to a hit, `dt` seconds after it: a swing that dies away       |
-| `writeOn(text, x, y, p, o)` | Writes text on from left to right; `p` is how much. `o`: `{ font, fill, align, soft, style }`. Returns the pen's `{ x, y }` |
+| `writeOn(text, x, y, p, o)` | Writes text on from left to right; `p` is how much. `o`: `{ font, fill, align, soft, style, on }`, where `on` is another layer's `ctx` to write on. Returns the pen's `{ x, y }` |
 | `lerp`, `clamp`             | The usual two                                                            |
 | `rng(seed)`, `gauss(r)`     | Seeded random numbers: the same seed gives the same picture every time   |
 | `mix(a, b, t)`, `rgba(h, a)` | Blend two `#rrggbb` colours; a colour with alpha                         |
@@ -196,3 +196,20 @@ Two functions of the kit carry most of it: `k.spring(k.prog(t, a, b))` for an ar
 - File size comes from pixels that change. Falling snow over the whole frame costs more than
   anything else; a long hold on a still picture costs almost nothing. So slowing a film down
   is cheap, and texture that does not move is free.
+
+## The examples
+
+`examples/` holds three finished cards. Each folder has the `TARGET.md` the card was built
+towards and the `scene.mjs` that draws it. Read a target next to its scene to see how a target
+turns into a timeline, layers and a hero, and how each guard rail is answered.
+
+| Example     | The turn                                                    | Worth reading for                                                                 |
+| ----------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `birthday`  | A pen circle on a calendar lifts off as a balloon           | A line drawn along its path, a string that trails, followers timed from the hero  |
+| `thank-you` | The steam of a cup of coffee writes the words               | A landing with weight, writing led by a moving tip, words that leave as steam     |
+| `new-year`  | A clock's second hand launches as the first rocket          | A launch with anticipation, fireworks that slow and fall, a loop closed by a cause |
+
+```sh
+gifscene stills examples/birthday/scene.mjs
+gifscene render examples/birthday/scene.mjs -o birthday.gif
+```

@@ -5,6 +5,15 @@ writes down a target, writes one scene file that can draw any moment of the film
 stills, renders the GIF and checks what the GIF really looks like. It is a command-line tool,
 so any agent that can run a command can use it.
 
+<p>
+  <img src="examples/birthday/birthday.gif" width="32%" alt="A pen circles a date on a wall calendar; the circle lifts off as a red balloon, more balloons follow, and Happy Birthday is written on the wall">
+  <img src="examples/thank-you/thank-you.gif" width="32%" alt="A cup of coffee is set down on its saucer; its steam rises and writes Thank you, and the morning light turns warm">
+  <img src="examples/new-year/new-year.gif" width="32%" alt="A wall clock reaches midnight; the tip of its second hand shoots up as a rocket, the hour marks follow as fireworks, and Happy New Year is written in the night sky">
+</p>
+
+These three are in [`examples`](examples), each with its target, its scene and its GIF:
+[birthday](examples/birthday), [thank-you](examples/thank-you) and [new-year](examples/new-year).
+
 ## Install
 
 gifscene needs Node 20 or newer, Google Chrome and ffmpeg.
